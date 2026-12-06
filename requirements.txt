@@ -1,0 +1,9 @@
+fastapi==0.165.2
+uvicorn==0.55.0
+httpx==0.29.0
+faster-whisper==1.2.1
+pyautogui==0.9.54
+pyperclip==1.11.0
+pypdf==7.3.0
+cryptography>=46,<49
+pytest==9.2.0
