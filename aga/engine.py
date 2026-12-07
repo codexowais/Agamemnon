@@ -135,9 +135,15 @@ class Engine:
                     return self.view(session)
                 session.queue = list(calls)
             self.event(session, 'error', 'Step limit reached. Give me a smaller task to continue.')
+            session.queue.clear()
+            session.pending = None
+            session.history = [{'role': 'system', 'content': SYSTEM}]
             session.state = 'idle'
         except Exception as exc:
             if session.generation == generation:
+                session.queue.clear()
+                session.pending = None
+                session.history = [{'role': 'system', 'content': SYSTEM}]
                 session.state = 'error'
                 self.event(session, 'error', 'Aga could not finish: ' + str(exc))
         return self.view(session)

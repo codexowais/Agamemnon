@@ -21,6 +21,9 @@ The speech model downloads once (roughly 150 MB). The existing qwen3:4b model is
 ## Use Aga
 
 - Type a request, or tap the microphone, speak, and tap it again. Review the transcript, then send.
+- For hands-free use, click **Enable hands-free** and allow microphone access. Say **“Hey Aga, open Notepad.”** Aga sends recognized requests automatically in this mode. Ordinary speech without the wake phrase is ignored unless you just said “Hey Aga” and are within its eight-second follow-up window.
+- Aga speaks the pending action. Review its details, then say **“Hey Aga, allow once”** or **“Hey Aga, decline action.”** An approval is accepted only for the action that was pending when you began speaking. **“Hey Aga, cancel”** stops the current task; **“Hey Aga, stop listening”** switches off the microphone. The on-screen **Stop** button does both.
+- Hands-free turns off when you leave the browser tab, disconnect, or reload. It is off by default. Keep this tab visible. Background operation and phone lock-screen listening are not supported.
 - Try “What windows are open?”, “Find my recent PDF files”, “Summarize [a path Aga found]”, or “Open Notepad”.
 - Aga can take several tool steps per request. Tool results are visible in the conversation.
 - Desktop changes show an **Allow once / Decline** card. Read its exact arguments, including the target window. Aga focuses and verifies that target immediately before typing, scrolling or navigation keys. It stops if the window is missing, ambiguous or cannot be focused. You still need to place the text cursor in the intended field within that app.
@@ -44,9 +47,11 @@ You can upload an audio recording from Connection & devices if live recording is
 
 ## Capabilities and limits
 
-Implemented: local-model conversation; up to ten reasoning/tool rounds; list/focus windows; launch Notepad, Calculator, Explorer or the default browser; type text; scroll; allowed media/navigation keys; search approved folders; read UTF-8 text, Markdown, CSV and text-based PDFs; local transcription; responsive phone UI; pairing; approvals; cancellation.
+Implemented: local-model conversation; up to ten reasoning/tool rounds; list/focus windows; launch Notepad, Calculator, Explorer or the default browser; type text; scroll; allowed media/navigation keys; search approved folders; read UTF-8 text, Markdown, CSV and text-based PDFs; local transcription; opt-in hands-free browser voice; responsive phone UI; pairing; approvals; cancellation.
 
-Not implemented: always-on “Hey Aga” wake detection, arbitrary GUI clicking or screen understanding, general browser automation, sending email, file deletion, background phone listening, persistent conversation memory, internet remote access. Scanned PDFs need OCR, which is not included. Tool execution verifies window focus and reports API results; it cannot prove arbitrary applications accepted pasted text. Typing puts the requested text on your clipboard. Protected/admin windows may reject automation.
+Not implemented: system-wide/background “Hey Aga” listening, arbitrary GUI clicking or screen understanding, general browser automation, sending email, file deletion, background phone listening, persistent conversation memory, internet remote access. Scanned PDFs need OCR, which is not included. Tool execution verifies window focus and reports API results; it cannot prove arbitrary applications accepted pasted text. Typing puts the requested text on your clipboard. Protected/admin windows may reject automation.
+
+Hands-free uses browser audio capture, an energy/silence detector and local Whisper transcription. It is **not** a trained low-power wake-word model: speech segments are sent to your own PC for transcription before checking the wake phrase. Audio is not saved. Noise, music, accents and speaker playback can cause missed or mistaken recognition. There is no speaker verification, so another nearby person can issue requests or speak approval phrases while it is enabled. Capture pauses while Aga speaks. Utterances are limited to 15 seconds, with 900 ms of silence ending a phrase. Real microphone accuracy and physical-phone behavior still need user testing.
 
 This is a single-owner service. Every paired device shares the same authority; session IDs separate conversation context, not user accounts. No conversation or recording is persisted; audio is decoded in memory and discarded after transcription. Sessions vanish when the server stops. File reads are limited to configured folders and approved extensions; hidden files are blocked. Model output is validated and cannot become arbitrary shell commands.
 
@@ -66,7 +71,12 @@ Default folders are your Windows user's Downloads and Documents. Restrict these 
 
 ```powershell
 ./.venv/Scripts/python.exe -m pytest -q
+node --test tests/handsfree.test.js tests/listener.test.js
 ./.venv/Scripts/python.exe -m uvicorn aga.server:create_app --factory --host 127.0.0.1 --port 8765
 ```
 
 `aga/engine.py` owns the tool loop and approval lifecycle; `tools.py` owns validated Windows/file tools; `server.py` handles authenticated APIs; `voice.py` handles local transcription. `web/` is a dependency-free responsive client. Model requests use Ollama's local [chat/tool API](https://docs.ollama.com/capabilities/tool-calling). Speech uses [faster-whisper](https://github.com/SYSTRAN/faster-whisper); desktop input uses [PyAutoGUI](https://pyautogui.readthedocs.io/).
+
+`web/handsfree.js` contains the tested wake-phrase policy, PCM segmenter and WAV encoder. `listener.js` owns the opt-in microphone lifecycle; `pcm-worklet.js` supplies PCM without a cloud speech service.
+
+`./scripts/verify_voice.ps1` generates a synthetic Windows speech recording and checks that the installed Whisper model preserves the wake phrase. This integration test skips on machines without the local fixture and model; it does not test a physical microphone.

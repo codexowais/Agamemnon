@@ -6,4 +6,6 @@ The engine observes available windows, searches approved folders and reads text/
 
 First release: tap-to-talk, local-model conversation, file search/reading, Windows app launch, window switching, typing, scrolling, volume, action review and cancellation. Always-on wake-word detection and reliable visual GUI navigation are future work; do not label them implemented. Browser audio output uses only voices marked local by the browser.
 
+Second increment: opt-in hands-free browser mode with local speech segmentation and Whisper-based wake-phrase detection. It accepts anchored “Hey Aga” and “Hey Agamemnon”, bounded follow-up commands, and exact voice approval/cancellation phrases. It switches off when the page is hidden and does not implement a system-wide background wake listener. Local speech output pauses capture to reduce feedback. Aborted and step-limited engine runs clear queued tools and reset model context so no stale action carries into another request.
+
 Alternatives: cloud models violate the zero API cost requirement; a native phone app adds unnecessary installation work. All inference stays on the PC. Browser microphone on a phone needs HTTPS, so document certificate setup and provide audio-file upload as a fallback.

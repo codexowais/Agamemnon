@@ -140,3 +140,18 @@ def test_internal_model_thinking_is_not_shown_as_reply(tmp_path):
         result = await engine.message(session.id, 'hello')
         assert result['events'][-1]['text'] == 'Hello, I am Aga.'
     asyncio.run(run())
+
+
+def test_step_limit_cannot_carry_action_into_next_request(tmp_path):
+    async def run():
+        messages = [call('list_windows', {}) for _ in range(9)]
+        messages += [call('open_app', {'app':'notepad'}), {'role':'assistant','content':'Hello.'}]
+        engine = Engine(Model(messages), Toolset([tmp_path], desktop=lambda n,a: []))
+        session = engine.new_session()
+        first = await engine.message(session.id, 'do a long task')
+        assert first['state'] == 'idle'
+        assert session.queue == []
+        second = await engine.message(session.id, 'hello')
+        assert second['pending'] is None
+        assert second['events'][-1]['text'] == 'Hello.'
+    asyncio.run(run())

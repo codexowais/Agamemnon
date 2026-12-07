@@ -47,7 +47,7 @@ class Voice:
             if self.model is None:
                 self.model = WhisperModel(str(self.path), device='cpu', compute_type='int8', local_files_only=True, cpu_threads=4)
             decoded = decode_recording(audio)
-            segments, _ = self.model.transcribe(decoded, beam_size=1, vad_filter=True, initial_prompt='Agamemnon, Aga, Hey Aga.')
+            segments, _ = self.model.transcribe(decoded, beam_size=1, vad_filter=True, initial_prompt='The assistant is named Aga, short for Agamemnon.')
             return ' '.join(segment.text.strip() for segment in segments).strip()
         finally:
             self.lock.release()
